@@ -1,0 +1,48 @@
+% MATLAB script to process the CSV file and create matrices for each user.
+% VERY BIG NOTE: The resulting "matrices" are stored as MATLAB tables because
+% they contain a mixture of numerical (track, popularity) and text/categorical
+% (genre) data.
+
+% 1. Define the input file name
+filename = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv';
+
+% 2. Read the CSV file into a table
+data = readtable(filename);
+
+% 3. Find unique users
+unique_users = unique(data.user);
+num_users = length(unique_users);
+
+% 4. Initialize a cell array to store the result tables for each user
+% A cell array is used to store multiple tables (matrices) of potentially
+% different sizes.
+user_data_tables = cell(num_users, 1);
+
+% 5. Loop through each unique user
+fprintf('Processing data for %d unique users...\n\n', num_users);
+for i = 1:num_users
+    current_user = unique_users(i);
+
+    % Filter the data for the current user
+    % This uses a logical mask to select rows where the 'user' column matches
+    user_mask = data.user == current_user;
+    user_data = data(user_mask, :);
+
+    % Extract the desired columns: 'track', 'popularity', and 'genre'
+    % The column order is preserved from the original file.
+    user_table = user_data(:, {'track', 'popularity', 'genre'});
+
+    % Store the table in the cell array
+    user_data_tables{i} = user_table;
+
+    % Display the resulting table for verification
+    fprintf('--- Matrix (Table) for User %d (stored in user_data_tables{%d}) ---\n', current_user, i);
+    disp(user_table);
+end
+
+% The variable 'user_data_tables' is a cell array containing the individual
+% matrices (tables).
+% To access the matrix for the first user, you would use:
+% user_1_matrix = user_data_tables{1};
+
+fprintf('Processing complete. All user data is stored in the cell array: user_data_tables.\n');
